@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { recipes } from "../../../lib/mock-data";
+import { getRecipe } from "../../../lib/api";
+
+export const dynamic = "force-dynamic";
 
 type RecipePageProps = {
   params: Promise<{
@@ -11,11 +13,18 @@ type RecipePageProps = {
 export default async function RecipePage({
   params,
 }: RecipePageProps) {
-  const { id } = await params;
-  const recipe = recipes.find(
-    (item) => item.id === Number(id)
-  );
+ const { id } = await params;
+const recipeId = Number(id);
 
+if (
+  !Number.isInteger(recipeId) ||
+  recipeId <= 0 ||
+  recipeId > 2147483647
+) {
+  notFound();
+}
+
+const recipe = await getRecipe(recipeId);
   if (!recipe) {
     notFound();
   }
