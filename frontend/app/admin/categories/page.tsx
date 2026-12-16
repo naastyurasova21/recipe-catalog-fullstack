@@ -1,8 +1,10 @@
-
 import Link from "next/link";
-import { categories } from "../../../lib/mock-data";
+import { getCategories } from "../../../lib/api";
 
-export default function AdminCategoriesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminCategoriesPage() {
+  const categories = await getCategories();
   return (
     <main className="container">
       <header className="admin-header">

@@ -1,8 +1,10 @@
-
 import Link from "next/link";
-import { recipes } from "../../../lib/mock-data";
+import { getRecipes } from "../../../lib/api";
 
-export default function AdminRecipesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminRecipesPage() {
+  const recipes = await getRecipes();
   return (
     <main className="container">
       <header className="admin-header">
