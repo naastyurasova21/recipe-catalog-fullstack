@@ -1,0 +1,47 @@
+
+import Link from "next/link";
+import { cuisines } from "../../../lib/mock-data";
+
+export default function AdminCuisinesPage() {
+  return (
+    <main className="container">
+      <header className="admin-header">
+        <h1>Управление кухнями</h1>
+        <p>
+          Добавляйте кухни мира и редактируйте информацию о них.
+        </p>
+        <p>Всего кухонь: {cuisines.length}</p>
+      </header>
+
+      <div className="admin-actions">
+        <Link
+          href="/admin/cuisines/new"
+          className="details-button"
+        >
+          + Добавить кухню
+        </Link>
+      </div>
+
+      <section className="recipes-grid">
+        {cuisines.map((cuisine) => (
+          <article className="admin-card" key={cuisine.id}>
+            <div className="recipe-content">
+              <h2>{cuisine.name}</h2>
+              <p>{cuisine.description}</p>
+
+              <Link
+                href={`/admin/cuisines/${cuisine.id}/edit`}
+                className="details-button"
+              >
+                Редактировать
+              </Link>
+            </div>
+          </article>
+        ))}
+      </section>
+      <Link href="/admin" className="admin-page-link">
+          ← Назад в панель управления
+        </Link>
+    </main>
+  );
+}
