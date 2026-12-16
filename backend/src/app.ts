@@ -3,6 +3,9 @@ import cors from 'cors';
 
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
+import { cuisineRouter } from './routes/cuisine.routes.js';
+import { categoryRouter } from './routes/category.routes.js';
+import { recipeRouter } from './routes/recipe.routes.js';
 
 export const app = express();
 
@@ -29,3 +32,6 @@ app.get('/api/health', async (_req, res) => {
     });
   }
 });
+app.use('/api/cuisines', cuisineRouter);
+app.use('/api/categories', categoryRouter);
+app.use('/api/recipes', recipeRouter);
