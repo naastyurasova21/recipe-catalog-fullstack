@@ -1,0 +1,53 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Cuisine {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String
+  recipes     Recipe[]
+
+  @@map("cuisines")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String
+  recipes     Recipe[]
+
+  @@map("categories")
+}
+
+model Recipe {
+  id           Int        @id @default(autoincrement())
+  name         String
+  image        String
+  difficulty   Difficulty
+  cookingTime  Int
+  ingredients  String[]
+  instructions String[]
+
+  cuisineId  Int
+  categoryId Int
+
+  cuisine  Cuisine  @relation(fields: [cuisineId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([cuisineId])
+  @@index([categoryId])
+  @@map("recipes")
+}
