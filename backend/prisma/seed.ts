@@ -25,7 +25,25 @@ const difficultyMap = {
   Hard: Difficulty.HARD,
 };
 
-function normalizeCategory(category: string): string {
+function normalizeCuisine(cuisine: string): string {
+  switch (cuisine) {
+    case 'Smoothie':
+      return 'International';
+    case 'Cocktail':
+      return 'Cuban';
+    default:
+      return cuisine;
+  }
+}
+
+function normalizeCategory(
+  category: string,
+  cuisine: string,
+): string {
+  if (cuisine === 'Smoothie' || cuisine === 'Cocktail') {
+    return 'Beverage';
+  }
+
   return category === 'Snacks' ? 'Snack' : category;
 }
 
@@ -52,7 +70,12 @@ async function main() {
 
   await prisma.$transaction(async (tx) => {
     for (const recipe of data.recipes) {
-      const categoryName = normalizeCategory(recipe.mealType[0]);
+      const cuisineName = normalizeCuisine(recipe.cuisine);
+
+      const categoryName = normalizeCategory(
+        recipe.mealType[0],
+        recipe.cuisine,
+      );
 
       const cookingTime =
         recipe.prepTimeMinutes + recipe.cookTimeMinutes;
@@ -62,11 +85,11 @@ async function main() {
       }
 
       const cuisine = await tx.cuisine.upsert({
-        where: { name: recipe.cuisine },
+        where: { name: cuisineName },
         update: {},
         create: {
-          name: recipe.cuisine,
-          description: `Recipes from ${recipe.cuisine} cuisine.`,
+          name: cuisineName,
+          description: `Recipes from ${cuisineName} cuisine.`,
         },
       });
 
