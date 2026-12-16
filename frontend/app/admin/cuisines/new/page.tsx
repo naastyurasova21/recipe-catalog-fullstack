@@ -1,16 +1,23 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createCuisine } from "../../../../lib/api";
 
 export default function NewCuisinePage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const cuisine = {
       name: name.trim(),
@@ -22,13 +29,24 @@ export default function NewCuisinePage() {
       return;
     }
 
-    console.log("Новая кухня:", cuisine);
+    setIsSubmitting(true);
+    setMessage("");
 
-    setMessage(
-      "Данные кухни подготовлены! Сохранение подключим к API позже."
-    );
+    try {
+      await createCuisine(cuisine);
+
+      router.push("/admin/cuisines");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Не удалось создать кухню."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
-
   return (
     <main className="container">
       <header className="admin-header">
@@ -57,8 +75,12 @@ export default function NewCuisinePage() {
           />
         </label>
 
-        <button type="submit" className="details-button">
-          Подготовить кухню
+        <button
+          type="submit"
+          className="details-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Сохранение..." : "Сохранить кухню"}
         </button>
       </form>
 

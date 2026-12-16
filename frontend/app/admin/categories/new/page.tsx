@@ -1,16 +1,23 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createCategory } from "../../../../lib/api";
 
 export default function NewCategoryPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const category = {
       name: name.trim(),
@@ -22,11 +29,23 @@ export default function NewCategoryPage() {
       return;
     }
 
-    console.log("Новая категория:", category);
+    setIsSubmitting(true);
+    setMessage("");
 
-    setMessage(
-      "Данные категории подготовлены! Сохранение подключим к API позже."
-    );
+    try {
+      await createCategory(category);
+
+      router.push("/admin/categories");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Не удалось создать категорию."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -59,8 +78,12 @@ export default function NewCategoryPage() {
           />
         </label>
 
-        <button type="submit" className="details-button">
-          Подготовить категорию
+        <button
+          type="submit"
+          className="details-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Сохранение..." : "Сохранить категорию"}
         </button>
       </form>
 
