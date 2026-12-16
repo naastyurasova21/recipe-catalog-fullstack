@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 
 import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
 
 export const app = express();
 
@@ -11,8 +12,20 @@ app.use(cors({
 
 app.use(express.json());
 
-app.get('/api/health', (_req, res) => {
-  res.status(200).json({
-    status: 'ok',
-  });
+app.get('/api/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      status: 'ok',
+      database: 'connected',
+    });
+  } catch (error) {
+    console.error('Database health check failed:', error);
+
+    res.status(503).json({
+      status: 'error',
+      database: 'disconnected',
+    });
+  }
 });
