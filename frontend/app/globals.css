@@ -937,3 +937,122 @@ button.details-button:active {
     font-size: 1.3rem;
   }
 }
+
+/* Theme switcher */
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.theme-toggle {
+  min-height: 40px;
+  min-width: 40px;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
+/* Scroll to top */
+
+.scroll-top {
+  padding: 0;
+  min-height: 0;
+}
+
+/* Recipe card buttons */
+
+.recipe-card .details-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 12px 20px;
+  border: 1px solid var(--accent-main);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.recipe-card .details-button:visited {
+  color: var(--accent-main);
+}
+
+.recipe-card .details-button:hover {
+  background: var(--accent-main);
+  color: #ffffff;
+}
+
+.recipe-card .details-button:active {
+  transform: scale(0.98);
+}
+
+.theme-toggle:focus-visible,
+.scroll-top:focus-visible,
+.recipe-card .details-button:focus-visible {
+  outline: 2px solid var(--accent-main);
+  outline-offset: 4px;
+}
+
+/* Backoffice theme compatibility */
+
+.recipe-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.recipe-form label {
+  color: var(--text-main);
+}
+
+.recipe-form input,
+.recipe-form select,
+.recipe-form textarea {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--border-input);
+}
+
+.recipe-form input:focus,
+.recipe-form select:focus,
+.recipe-form textarea:focus {
+  border-color: var(--accent-main);
+}
+
+.admin-card {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-header p,
+.admin-card p {
+  color: var(--text-muted);
+}
+
+.admin-navigation a,
+.admin-page-link {
+  color: var(--accent-text);
+}

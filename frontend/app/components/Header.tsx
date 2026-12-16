@@ -1,3 +1,4 @@
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
   return (
@@ -9,6 +10,8 @@ export default function Header() {
             Кулинарная коллекция
           </span>
         </div>
+
+        <ThemeToggle />
       </div>
 
       <h1 className="page-title">

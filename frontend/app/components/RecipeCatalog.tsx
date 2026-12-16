@@ -1,7 +1,7 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Toolbar from "./Toolbar";
 import RecipeList from "./RecipeList";
 import type { Recipe } from "./RecipeCard";
@@ -20,6 +20,9 @@ export default function RecipeCatalog({
   recipes,
   cuisines,
 }: RecipeCatalogProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
   const [query, setQuery] = useState("");
   const [cuisine, setCuisine] = useState("");
 
@@ -47,6 +50,10 @@ export default function RecipeCatalog({
         onRefresh={() => {
           setQuery("");
           setCuisine("");
+
+          startTransition(() => {
+            router.refresh();
+          });
         }}
         onRandom={() => {
           if (filteredRecipes.length === 0) return;
@@ -55,15 +62,15 @@ export default function RecipeCatalog({
             Math.random() * filteredRecipes.length
           );
 
-          window.location.href = `/recipes/${filteredRecipes[randomIndex].id}`;
+          router.push(`/recipes/${filteredRecipes[randomIndex].id}`);
         }}
         randomLoading={false}
-        loading={false}
+        loading={isPending}
       />
 
       <RecipeList
         recipes={filteredRecipes}
-        loading={false}
+        loading={isPending}
         error={null}
       />
     </>

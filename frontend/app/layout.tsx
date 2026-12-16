@@ -1,5 +1,5 @@
-
 import type { Metadata } from "next";
+import ScrollTop from "./components/ScrollTop";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,14 +11,33 @@ export const metadata: Metadata = {
   },
 };
 
+const themeScript = `
+  try {
+    const theme = localStorage.getItem("theme");
+    document.documentElement.dataset.theme =
+      theme === "dark" ? "dark" : "light";
+  } catch {
+    document.documentElement.dataset.theme = "light";
+  }
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru">
-      <body>{children}</body>
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
+      </head>
+
+      <body>
+        {children}
+        <ScrollTop />
+      </body>
     </html>
   );
 }
