@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 
 import * as cuisineService from '../services/cuisine.service.js';
 import { parseId } from '../validators/id.validator.js';
+import { AppError } from '../errors/app-error.js';
 
 export async function getCuisines(
   _req: Request,
@@ -18,28 +19,14 @@ export async function getCuisineById(
 ) {
   const id = parseId(req.params.id);
 
-  if (id === null) {
-    res.status(400).json({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'ID must be a positive integer.',
-      },
-    });
-
-    return;
-  }
-
   const cuisine = await cuisineService.getCuisineById(id);
 
   if (!cuisine) {
-    res.status(404).json({
-      error: {
-        code: 'NOT_FOUND',
-        message: 'Cuisine not found.',
-      },
-    });
-
-    return;
+    throw new AppError(
+      404,
+      'NOT_FOUND',
+      'Cuisine not found.',
+    );
   }
 
   res.status(200).json(cuisine);

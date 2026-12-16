@@ -1,9 +1,15 @@
-export function parseId(value: unknown): number | null {
+import { AppError } from '../errors/app-error.js';
+
+export function parseId(value: unknown): number {
   if (
     typeof value !== 'string' ||
     !/^[1-9]\d*$/.test(value)
   ) {
-    return null;
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'ID must be a positive integer.',
+    );
   }
 
   const id = Number(value);
@@ -12,7 +18,11 @@ export function parseId(value: unknown): number | null {
     !Number.isSafeInteger(id) ||
     id > 2147483647
   ) {
-    return null;
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'ID must be a positive integer.',
+    );
   }
 
   return id;

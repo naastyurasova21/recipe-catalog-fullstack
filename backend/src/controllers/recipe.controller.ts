@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import * as recipeService from '../services/recipe.service.js';
 import { parseId } from '../validators/id.validator.js';
 import { toRecipeResponse } from '../mappers/recipe.mapper.js';
+import { AppError } from '../errors/app-error.js';
 
 export async function getRecipes(
   _req: Request,
@@ -21,28 +22,14 @@ export async function getRecipeById(
 ) {
   const id = parseId(req.params.id);
 
-  if (id === null) {
-    res.status(400).json({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'ID must be a positive integer.',
-      },
-    });
-
-    return;
-  }
-
   const recipe = await recipeService.getRecipeById(id);
 
   if (!recipe) {
-    res.status(404).json({
-      error: {
-        code: 'NOT_FOUND',
-        message: 'Recipe not found.',
-      },
-    });
-
-    return;
+    throw new AppError(
+      404,
+      'NOT_FOUND',
+      'Recipe not found.',
+    );
   }
 
   res.status(200).json(
