@@ -1,45 +1,121 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { recipes, cuisines, categories } from "../../../../../lib/mock-data";
+import { useParams, useRouter } from "next/navigation";
+import {
+  getRecipe,
+  getCuisines,
+  getCategories,
+  updateRecipe,
+} from "../../../../../lib/api";
+import type {
+  RecipeResponse,
+  CuisineResponse,
+  CategoryResponse,
+} from "../../../../../lib/api";
 
 type Difficulty = "Лёгкая" | "Средняя" | "Сложная";
 
 export default function EditRecipePage() {
   const params = useParams<{ id: string }>();
-  const recipe = recipes.find((item) => item.id === Number(params.id));
+  const router = useRouter();
+  const id = Number(params.id);
 
-  const [name, setName] = useState(recipe?.name ?? "");
-  const [image, setImage] = useState(recipe?.image ?? "");
-  const [difficulty, setDifficulty] = useState<Difficulty>(
-    recipe?.difficulty ?? "Лёгкая"
-  );
-  const [cookingTime, setCookingTime] = useState(
-    String(recipe?.cookingTime ?? 30)
-  );
-  const [ingredients, setIngredients] = useState(
-    recipe?.ingredients.join("\n") ?? ""
-  );
-  const [instructions, setInstructions] = useState(
-    recipe?.instructions.join("\n") ?? ""
-  );
-  const [cuisineId, setCuisineId] = useState(
-    String(recipe?.cuisineId ?? 1)
-  );
-  const [categoryId, setCategoryId] = useState(
-    String(recipe?.categoryId ?? 1)
-  );
+  const [recipe, setRecipe] = useState<RecipeResponse | null>(null);
+  const [cuisines, setCuisines] = useState<CuisineResponse[]>([]);
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
+
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
+  const [difficulty, setDifficulty] = useState<Difficulty>("Лёгкая");
+  const [cookingTime, setCookingTime] = useState("30");
+  const [ingredients, setIngredients] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [cuisineId, setCuisineId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [message, setMessage] = useState("");
 
-  if (!recipe) {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      setIsLoading(true);
+      setLoadError("");
+      setRecipe(null);
+      setMessage("");
+
+      try {
+        if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
+          return;
+        }
+
+        const [recipeData, cuisineList, categoryList] =
+          await Promise.all([
+            getRecipe(id),
+            getCuisines(),
+            getCategories(),
+          ]);
+
+        if (cancelled) return;
+
+        setRecipe(recipeData);
+        setCuisines(cuisineList);
+        setCategories(categoryList);
+
+        if (recipeData) {
+          setName(recipeData.name);
+          setImage(recipeData.image);
+          setDifficulty(recipeData.difficulty);
+          setCookingTime(String(recipeData.cookingTime));
+          setIngredients(recipeData.ingredients.join("\n"));
+          setInstructions(recipeData.instructions.join("\n"));
+          setCuisineId(String(recipeData.cuisineId));
+          setCategoryId(String(recipeData.categoryId));
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Не удалось загрузить рецепт."
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (isLoading) {
+    return (
+      <main className="container">
+        <p className="results-count">Загрузка рецепта...</p>
+      </main>
+    );
+  }
+
+  if (loadError || !recipe) {
     return (
       <main className="container">
         <header className="admin-header">
-          <h1>Рецепт не найден</h1>
-          <p>Проверьте адрес страницы или вернитесь к списку рецептов.</p>
+          <h1>
+            {loadError ? "Ошибка загрузки" : "Рецепт не найден"}
+          </h1>
+          <p>
+            {loadError ||
+              "Проверьте адрес страницы или вернитесь к списку рецептов."}
+          </p>
         </header>
 
         <Link href="/admin/recipes" className="admin-page-link">
@@ -49,10 +125,12 @@ export default function EditRecipePage() {
     );
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    if (!recipe) return;
+    if (!recipe || isSubmitting) return;
 
     const ingredientList = ingredients
       .split("\n")
@@ -71,8 +149,12 @@ export default function EditRecipePage() {
       return;
     }
 
+    if (!name.trim() || !image.trim() || !cuisineId || !categoryId) {
+      setMessage("Заполните все поля формы.");
+      return;
+    }
+
     const updatedRecipe = {
-      id: recipe.id,
       name: name.trim(),
       image: image.trim(),
       difficulty,
@@ -83,18 +165,30 @@ export default function EditRecipePage() {
       categoryId: Number(categoryId),
     };
 
-    console.log("Изменённый рецепт:", updatedRecipe);
+    setIsSubmitting(true);
+    setMessage("");
 
-    setMessage(
-      "Изменения подготовлены! Сохранение подключим к API позже."
-    );
+    try {
+      await updateRecipe(recipe.id, updatedRecipe);
+
+      router.push("/admin/recipes");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Не удалось сохранить изменения."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className="container">
       <header className="admin-header">
         <h1>Редактировать рецепт</h1>
-        <p>Измените нужные поля и подготовьте обновлённые данные.</p>
+        <p>Измените нужные поля и сохраните обновлённые данные.</p>
       </header>
 
       <form onSubmit={handleSubmit} className="recipe-form">
@@ -186,8 +280,12 @@ export default function EditRecipePage() {
           </select>
         </label>
 
-        <button type="submit" className="details-button">
-          Подготовить изменения
+        <button
+          type="submit"
+          className="details-button"
+          disabled={isSubmitting || !cuisineId || !categoryId}
+        >
+          {isSubmitting ? "Сохранение..." : "Сохранить изменения"}
         </button>
       </form>
 

@@ -1,41 +1,103 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { cuisines } from "../../../../../lib/mock-data";
+import { useParams, useRouter } from "next/navigation";
+import { getCuisine, updateCuisine } from "../../../../../lib/api";
+import type { CuisineResponse } from "../../../../../lib/api";
 
 export default function EditCuisinePage() {
   const params = useParams<{ id: string }>();
-  const cuisine = cuisines.find(
-    (item) => item.id === Number(params.id)
-  );
+  const router = useRouter();
+  const id = Number(params.id);
 
-  const [name, setName] = useState(cuisine?.name ?? "");
-  const [description, setDescription] = useState(
-    cuisine?.description ?? ""
-  );
+  const [cuisine, setCuisine] = useState<CuisineResponse | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
-  if (!cuisine) {
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCuisine() {
+      setIsLoading(true);
+      setLoadError("");
+      setCuisine(null);
+
+      try {
+        if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
+          return;
+        }
+
+        const data = await getCuisine(id);
+
+        if (cancelled) return;
+
+        setCuisine(data);
+
+        if (data) {
+          setName(data.name);
+          setDescription(data.description);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Не удалось загрузить кухню."
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    loadCuisine();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (isLoading) {
     return (
       <main className="container">
-        <header className="admin-header">
-          <h1>Кухня не найдена</h1>
-          <p>Проверьте адрес страницы или вернитесь к списку кухонь.</p>
-        </header>
+        <p className="results-count">Загрузка кухни...</p>
       </main>
     );
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  if (loadError || !cuisine) {
+    return (
+      <main className="container">
+        <header className="admin-header">
+          <h1>
+            {loadError ? "Ошибка загрузки" : "Кухня не найдена"}
+          </h1>
+          <p>
+            {loadError ||
+              "Проверьте адрес страницы или вернитесь к списку кухонь."}
+          </p>
+        </header>
+
+        <Link href="/admin/cuisines" className="admin-page-link">
+          ← Назад к кухням
+        </Link>
+      </main>
+    );
+  }
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    if (!cuisine) return;
+    if (!cuisine || isSubmitting) return;
 
     const updatedCuisine = {
-      id: cuisine.id,
       name: name.trim(),
       description: description.trim(),
     };
@@ -45,11 +107,23 @@ export default function EditCuisinePage() {
       return;
     }
 
-    console.log("Изменённая кухня:", updatedCuisine);
+    setIsSubmitting(true);
+    setMessage("");
 
-    setMessage(
-      "Изменения подготовлены! Сохранение подключим к API позже."
-    );
+    try {
+      await updateCuisine(cuisine.id, updatedCuisine);
+
+      router.push("/admin/cuisines");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Не удалось сохранить изменения."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -78,8 +152,12 @@ export default function EditCuisinePage() {
           />
         </label>
 
-        <button type="submit" className="details-button">
-          Подготовить изменения
+        <button
+          type="submit"
+          className="details-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Сохранение..." : "Сохранить изменения"}
         </button>
       </form>
 
