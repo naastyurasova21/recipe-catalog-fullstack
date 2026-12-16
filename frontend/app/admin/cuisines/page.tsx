@@ -7,7 +7,11 @@ export default async function AdminCuisinesPage() {
   const cuisines = await getCuisines();
   return (
     <main className="container">
+      <Link href="/admin" className="admin-back-button">
+          ← Назад в панель управления
+        </Link>
       <header className="admin-header">
+
         <h1>Управление кухнями</h1>
         <p>
           Добавляйте кухни мира и редактируйте информацию о них.
@@ -41,9 +45,6 @@ export default async function AdminCuisinesPage() {
           </article>
         ))}
       </section>
-      <Link href="/admin" className="admin-page-link">
-          ← Назад в панель управления
-        </Link>
     </main>
   );
 }

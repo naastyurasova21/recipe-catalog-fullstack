@@ -7,6 +7,9 @@ export default async function AdminRecipesPage() {
   const recipes = await getRecipes();
   return (
     <main className="container">
+      <Link href="/admin" className="admin-back-button">
+          ← Назад в панель управления
+        </Link>
       <header className="admin-header">
         <h1>Управление рецептами</h1>
         <p>
@@ -44,9 +47,6 @@ export default async function AdminRecipesPage() {
           </article>
         ))}
       </section>
-      <Link href="/admin" className="admin-page-link">
-          ← Назад в панель управления
-        </Link>
     </main>
   );
 }

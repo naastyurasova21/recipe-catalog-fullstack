@@ -24,6 +24,9 @@ const sections = [
 export default function AdminPage() {
   return (
     <main className="container">
+      <Link href="/" className="admin-back-button">
+        ← Вернуться в каталог
+      </Link>
       <header className="admin-header">
         <h1>Панель управления</h1>
         <p>Управляйте рецептами, кухнями и категориями.</p>
@@ -50,10 +53,6 @@ export default function AdminPage() {
           </article>
         ))}
       </section>
-
-      <Link href="/" className="admin-page-link">
-        ← Вернуться в каталог
-      </Link>
     </main>
   );
 }

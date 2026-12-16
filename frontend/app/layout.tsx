@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ScrollTop from "./components/ScrollTop";
 import "./globals.css";
+import Navigation from "./components/Navigation";
 
 export const metadata: Metadata = {
   title: "Каталог рецептов",
@@ -35,6 +36,7 @@ export default function RootLayout({
       </head>
 
       <body>
+        <Navigation />
         {children}
         <ScrollTop />
       </body>

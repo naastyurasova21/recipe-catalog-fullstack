@@ -7,6 +7,9 @@ export default async function AdminCategoriesPage() {
   const categories = await getCategories();
   return (
     <main className="container">
+      <Link href="/admin" className="admin-back-button">
+          ← Назад в панель управления
+        </Link>
       <header className="admin-header">
         <h1>Управление категориями</h1>
         <p>
@@ -41,9 +44,6 @@ export default async function AdminCategoriesPage() {
           </article>
         ))}
       </section>
-      <Link href="/admin" className="admin-page-link">
-          ← Назад в панель управления
-        </Link>
     </main>
   );
 }

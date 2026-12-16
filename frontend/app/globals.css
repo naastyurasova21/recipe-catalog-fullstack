@@ -972,15 +972,13 @@ button.details-button:active {
   min-height: 0;
 }
 
-/* Recipe card buttons */
+/* Unified action buttons */
 
-.recipe-card .details-button {
-  display: flex;
+.details-button {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
   min-height: 44px;
-  margin-top: auto;
   padding: 12px 20px;
   border: 1px solid var(--accent-main);
   border-radius: 12px;
@@ -995,22 +993,29 @@ button.details-button:active {
     transform 0.15s ease;
 }
 
-.recipe-card .details-button:visited {
+.details-button:visited {
   color: var(--accent-main);
 }
 
-.recipe-card .details-button:hover {
+.details-button:hover:not(:disabled) {
   background: var(--accent-main);
   color: #ffffff;
 }
 
-.recipe-card .details-button:active {
+.details-button:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+.recipe-card .details-button,
+.admin-card .details-button {
+  width: 100%;
+  margin-top: auto;
 }
 
 .theme-toggle:focus-visible,
 .scroll-top:focus-visible,
-.recipe-card .details-button:focus-visible {
+.details-button:focus-visible,
+.admin-back-button:focus-visible {
   outline: 2px solid var(--accent-main);
   outline-offset: 4px;
 }
@@ -1055,4 +1060,130 @@ button.details-button:active {
 .admin-navigation a,
 .admin-page-link {
   color: var(--accent-text);
+}
+
+/* Main navigation */
+
+.main-navigation {
+  width: min(1200px, calc(100% - 40px));
+  margin: 24px auto 0;
+  padding: 20px 28px 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.navigation-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.navigation-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+}
+
+.navigation-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 4px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.navigation-tab:hover {
+  color: var(--accent-main);
+}
+
+.navigation-tab.active {
+  color: var(--accent-main);
+  font-weight: 600;
+}
+
+.navigation-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent-main);
+  border-radius: 3px 3px 0 0;
+}
+
+.navigation-tab svg {
+  flex-shrink: 0;
+}
+
+.navigation-tab:focus-visible {
+  outline: 2px solid var(--accent-main);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+
+.main-navigation + .container {
+  padding-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .main-navigation {
+    width: calc(100% - 24px);
+    margin-top: 12px;
+    padding: 16px 16px 0;
+  }
+
+  .navigation-tabs {
+    gap: 20px;
+  }
+
+  .navigation-tab {
+    font-size: 0.85rem;
+    padding: 16px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .navigation-tabs {
+    gap: 16px;
+  }
+
+  .navigation-tab {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+}
+
+/* Backoffice back button */
+
+.admin-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--accent-main);
+  border-radius: 12px;
+  color: var(--accent-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.admin-back-button:hover {
+  background: var(--accent-main);
+  color: #ffffff;
 }
