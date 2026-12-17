@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg-body: #faf7f2;
   --bg-card: #ffffff;
   --bg-input: #ffffff;
@@ -136,6 +137,8 @@ select {
   color: var(--text-main);
   width: 40px;
   height: 40px;
+  min-height: 40px;
+  min-width: 40px;
   border-radius: 50%;
   padding: 0;
   display: flex;
@@ -401,15 +404,6 @@ select:disabled {
   font-weight: 500;
 }
 
-.details-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  text-decoration: none;
-  color: var(--accent-main);
-}
-
 .details-button:visited,
 .details-button:hover,
 .details-button:active {
@@ -425,11 +419,6 @@ button.details-button:visited,
 button.details-button:hover,
 button.details-button:active {
   color: #ffffff;
-}
-
-.details-button:hover:not(:disabled) {
-  background: var(--accent-main);
-  color: #fff;
 }
 
 .state-message {
@@ -583,6 +572,8 @@ button.details-button:active {
   right: 32px;
   width: 48px;
   height: 48px;
+  padding: 0;
+  min-height: 0;
   border-radius: 50%;
   background: var(--accent-main);
   color: #fff;
@@ -691,16 +682,17 @@ button.details-button:active {
   max-width: 650px;
   margin: 30px 0;
   padding: 28px;
-  background: var(--card-bg, #ffffff);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(44, 34, 30, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .recipe-form label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: var(--text-color, #2c221e);
+  color: var(--text-main);
   font-weight: 600;
 }
 
@@ -709,10 +701,10 @@ button.details-button:active {
 .recipe-form textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #e4d8ce;
+  border: 1px solid var(--border-input);
   border-radius: 9px;
-  background: #fff;
-  color: #2c221e;
+  background: var(--bg-input);
+  color: var(--text-main);
   font: inherit;
   font-weight: 400;
   outline: none;
@@ -727,7 +719,7 @@ button.details-button:active {
 .recipe-form input:focus,
 .recipe-form select:focus,
 .recipe-form textarea:focus {
-  border-color: #b55239;
+  border-color: var(--accent-main);
   box-shadow: 0 0 0 3px rgba(181, 82, 57, 0.12);
 }
 
@@ -762,7 +754,7 @@ button.details-button:active {
 }
 
 .admin-header p {
-  color: #7a6b63;
+  color: var(--text-muted);
 }
 
 .admin-navigation {
@@ -773,7 +765,7 @@ button.details-button:active {
 }
 
 .admin-navigation a {
-  color: #943f2a;
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
 }
@@ -799,10 +791,10 @@ button.details-button:active {
 
 .admin-card {
   padding: 24px;
-  background: #fff;
-  border: 1px solid #eee5dd;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(44, 34, 30, 0.04);
+  box-shadow: var(--shadow-card);
 }
 
 .admin-card h2 {
@@ -810,14 +802,14 @@ button.details-button:active {
 }
 
 .admin-card p {
-  color: #7a6b63;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
 .admin-page-link {
   display: inline-block;
   margin-top: 24px;
-  color: #943f2a;
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
 }
@@ -940,17 +932,8 @@ button.details-button:active {
 
 /* Theme switcher */
 
-:root {
-  color-scheme: light;
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
-}
-
-.theme-toggle {
-  min-height: 40px;
-  min-width: 40px;
 }
 
 .theme-icon-sun {
@@ -965,19 +948,13 @@ button.details-button:active {
   display: block;
 }
 
-/* Scroll to top */
-
-.scroll-top {
-  padding: 0;
-  min-height: 0;
-}
-
 /* Unified action buttons */
 
 .details-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   min-height: 44px;
   padding: 12px 20px;
   border: 1px solid var(--accent-main);
@@ -991,10 +968,6 @@ button.details-button:active {
     background 0.2s ease,
     color 0.2s ease,
     transform 0.15s ease;
-}
-
-.details-button:visited {
-  color: var(--accent-main);
 }
 
 .details-button:hover:not(:disabled) {
@@ -1018,48 +991,6 @@ button.details-button:active {
 .admin-back-button:focus-visible {
   outline: 2px solid var(--accent-main);
   outline-offset: 4px;
-}
-
-/* Backoffice theme compatibility */
-
-.recipe-form {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-card);
-}
-
-.recipe-form label {
-  color: var(--text-main);
-}
-
-.recipe-form input,
-.recipe-form select,
-.recipe-form textarea {
-  background: var(--bg-input);
-  color: var(--text-main);
-  border-color: var(--border-input);
-}
-
-.recipe-form input:focus,
-.recipe-form select:focus,
-.recipe-form textarea:focus {
-  border-color: var(--accent-main);
-}
-
-.admin-card {
-  background: var(--bg-card);
-  border-color: var(--border-color);
-  box-shadow: var(--shadow-card);
-}
-
-.admin-header p,
-.admin-card p {
-  color: var(--text-muted);
-}
-
-.admin-navigation a,
-.admin-page-link {
-  color: var(--accent-text);
 }
 
 /* Main navigation */

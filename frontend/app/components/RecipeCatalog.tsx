@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Toolbar from "./Toolbar";
 import RecipeList from "./RecipeList";
-import type { Recipe } from "./RecipeCard";
+import type { Recipe } from "../../lib/types";
 
 type Cuisine = {
   id: number;

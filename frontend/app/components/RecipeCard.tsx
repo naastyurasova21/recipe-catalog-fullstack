@@ -1,27 +1,5 @@
-
 import Link from "next/link";
-
-export type Recipe = {
-  id: number;
-  name: string;
-  image: string;
-  difficulty: "Лёгкая" | "Средняя" | "Сложная";
-  cookingTime: number;
-  ingredients: string[];
-  instructions: string[];
-  cuisineId: number;
-  categoryId: number;
-  cuisine: {
-    id: number;
-    name: string;
-    description: string;
-  };
-  category: {
-    id: number;
-    name: string;
-    description: string;
-  };
-};
+import type { Recipe } from "../../lib/types";
 
 type RecipeCardProps = {
   recipe: Recipe;

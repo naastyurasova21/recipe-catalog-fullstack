@@ -1,5 +1,5 @@
-
-import RecipeCard, { type Recipe } from "./RecipeCard";
+import RecipeCard from "./RecipeCard";
+import type { Recipe } from "../../lib/types";
 
 type RecipeListProps = {
   recipes: Recipe[];
