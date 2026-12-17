@@ -1,6 +1,17 @@
 "use client";
+import { useLayoutEffect } from "react";
 
 export default function ThemeToggle() {
+  useLayoutEffect(() => {
+    try {
+      const theme = localStorage.getItem("theme");
+
+      document.documentElement.dataset.theme =
+        theme === "dark" ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  }, []);
   function toggleTheme() {
     const root = document.documentElement;
     const nextTheme =

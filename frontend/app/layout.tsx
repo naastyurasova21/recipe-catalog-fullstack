@@ -12,16 +12,6 @@ export const metadata: Metadata = {
   },
 };
 
-const themeScript = `
-  try {
-    const theme = localStorage.getItem("theme");
-    document.documentElement.dataset.theme =
-      theme === "dark" ? "dark" : "light";
-  } catch {
-    document.documentElement.dataset.theme = "light";
-  }
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,12 +19,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{ __html: themeScript }}
-        />
-      </head>
-
       <body>
         <Navigation />
         {children}
