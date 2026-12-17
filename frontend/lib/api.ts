@@ -1,5 +1,5 @@
 import type { Recipe } from "../app/components/RecipeCard";
-import type { Cuisine, Category } from "./mock-data";
+import type { Cuisine, Category } from "./types";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
